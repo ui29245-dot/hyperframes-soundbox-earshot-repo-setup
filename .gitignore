@@ -1,0 +1,15 @@
+# installed packages, caches, local state
+node_modules/
+.venv/
+.cache/
+.config/
+.hyperframes/
+__pycache__/
+# rendered output and logs
+*.mp4
+*.log
+# secrets
+.env
+.env.*
+*.pem
+*.key
