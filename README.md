@@ -1,21 +1,26 @@
 # hyperframes-soundbox-earshot-repo-setup
 
-An isolated, pinned setup of two tools for making videos and sound effects:
+An isolated, pinned setup of three tools for making videos and sound effects:
 
 - [hyperframes](https://github.com/heygen-com/hyperframes) 0.10.82: renders HTML to MP4 (Apache-2.0)
-- [earshot](https://github.com/Leonxlnx/earshot) 1.0.0, commit `613c867`: makes sound effects in code (MIT)
+- [earshot](https://github.com/Leonxlnx/earshot) 1.0.0, commit `613c867`: makes sound effects in code and describes audio (MIT)
+- [soundbox / Mirli](https://github.com/mirli-ai/soundbox) 0.11.0, commit `aa7a3ba`: local speech, music and sound models (MIT)
 
-[soundbox / Mirli](https://github.com/mirli-ai/soundbox) was reviewed but is **not installed**: it is slow without a GPU.
+`setup.sh` also puts the hyperframes and earshot agent skills in `.claude/skills/` (this project only).
 
 ## Install and use
 
-Needs Node 22.19+, uv and ffmpeg. Everything installs inside this folder.
+Needs Node 22.19+, uv, git and ffmpeg. Everything installs inside this folder, about 4.5 GB.
 
 ```bash
 ./setup.sh
 source env.sh        # in every new shell: sets the paths, turns telemetry and auto-updates off
 earshot make "a soft cinematic whoosh" -o whoosh.wav
+mirli --host 127.0.0.1    # soundbox: app and API at http://127.0.0.1:17494, MCP at /mcp
 ```
+
+Soundbox comes with one model, Kokoro (speech, Apache-2.0). Add music with `mirli pull audiocpp-ace-step` (5.8 GB, MIT);
+without a GPU it takes minutes per clip.
 
 ## Tests
 

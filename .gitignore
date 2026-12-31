@@ -13,3 +13,8 @@ __pycache__/
 .env.*
 *.pem
 *.key
+# fetched by setup.sh
+soundbox/src/
+soundbox/data/
+.claude/skills/
+logs/
