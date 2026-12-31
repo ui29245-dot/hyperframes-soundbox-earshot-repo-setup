@@ -18,3 +18,5 @@ soundbox/src/
 soundbox/data/
 .claude/skills/
 logs/
+soundbox/espeak/
+tests/speech.wav

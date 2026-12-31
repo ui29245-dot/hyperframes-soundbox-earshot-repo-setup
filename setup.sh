@@ -27,12 +27,22 @@ install_hyperframes() {
   done
 }
 install_earshot() {
-  [ -x earshot/.venv/bin/python ] || uv venv --python '>=3.11' earshot/.venv
   uv pip install --python earshot/.venv/bin/python --extra-index-url https://download.pytorch.org/whl/cpu \
     --index-strategy unsafe-best-match -r earshot/requirements.txt
   fetch https://github.com/Leonxlnx/earshot "$ES_REF" .cache/earshot skills
   for s in earshot real-sound; do rm -rf ".claude/skills/$s"; cp -r ".cache/earshot/skills/$s" .claude/skills/; done
   earshot doctor --fetch   # the two listening models, about 1.1 GB
+}
+install_audiocpp() { # the engine that runs the models
+  local v=v0.9.10-preview; local dir=soundbox/data/bin/audiocpp/$v
+  [ -x "$dir/audiocpp_cli" ] && return
+  # A GPU or another system needs another build: let Mirli choose it.
+  if [ "$(uname -sm)" != "Linux x86_64" ] || command -v nvidia-smi > /dev/null; then mirli model install audiocpp; return; fi
+  # Mirli looks releases up through the GitHub API, which cloud sessions can block: fetch the same file directly.
+  local tar=soundbox/audiocpp.tar.gz
+  curl -fsSL --retry 3 -o "$tar" "https://github.com/0xShug0/audio.cpp/releases/download/$v/audio-$v-bin-ubuntu-x64-cpu-portable.tar.gz"
+  echo "b1ab60359ab20bfd9e0f7cbc2950405fbcdd878c81b8765e07fff6bba340dbaf  $tar" | sha256sum -c -
+  mkdir -p "$dir"; tar xzf "$tar" -C "$dir"; rm "$tar"
 }
 install_soundbox() {
   fetch https://github.com/mirli-ai/soundbox "$SB_REF" soundbox/src
@@ -41,10 +51,13 @@ install_soundbox() {
     npm run build --workspace app
     rm -rf server/web; cp -r app/dist server/web
     npm run build --workspace server )
-  mirli model install audiocpp --version v0.9.10-preview
+  install_audiocpp
+  # eSpeak-ng library that Kokoro needs (GPL-3.0), kept in this folder
+  uv pip install --python earshot/.venv/bin/python --target soundbox/espeak --no-deps espeakng-loader==0.2.4
   mirli pull audiocpp-kokoro   # speech, 181 MB, Apache-2.0
 }
 
+[ -x earshot/.venv/bin/python ] || uv venv --python '>=3.11' earshot/.venv
 fail=0; pids=()
 for t in hyperframes earshot soundbox; do ( set -e; "install_$t" ) > "logs/$t.log" 2>&1 & pids+=("$t:$!"); done
 for p in "${pids[@]}"; do

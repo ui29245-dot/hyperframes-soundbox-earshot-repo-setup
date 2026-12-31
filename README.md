@@ -27,6 +27,7 @@ without a GPU it takes minutes per clip.
 ```bash
 source env.sh
 earshot/.venv/bin/python tests/mcp_test.py                                # earshot MCP server: 20 tools
+tests/soundbox_test.sh                                                    # soundbox: 53 MCP tools, one spoken line
 (cd tests/clip && hyperframes check && hyperframes render --output ../test_clip.mp4)
 ```
 

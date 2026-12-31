@@ -8,3 +8,5 @@ export EARSHOT_HOME="$AV/earshot/.cache" NUMBA_CACHE_DIR="$AV/earshot/.cache/num
 export PATH="$AV/hyperframes/node_modules/.bin:$AV/earshot/.venv/bin:$PATH"
 export MIRLI_DATA_DIR="$AV/soundbox/data" MIRLI_UPDATE_CHECK=0
 mirli() { node "$AV/soundbox/src/server/dist/cli.js" "$@"; }
+export AUDIOCPP_ESPEAK_DATA="$AV/soundbox/espeak/espeakng_loader/espeak-ng-data"
+for f in "$AV"/soundbox/espeak/espeakng_loader/libespeak-ng.*; do [ -f "$f" ] && export AUDIOCPP_ESPEAK_LIBRARY="$f"; done; unset f
